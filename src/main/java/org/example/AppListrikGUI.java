@@ -189,3 +189,78 @@ public class AppListrikGUI extends JFrame {
 
         return panel;
     }
+
+    private JPanel buatPanelLaporan() {
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        JTextArea areaLaporan = new JTextArea();
+        areaLaporan.setFont(new Font("Monospaced", Font.PLAIN, 14));
+        areaLaporan.setEditable(false);
+
+        JButton btnGenerate = new JButton("🔄 Update Ringkasan");
+        btnGenerate.addActionListener(e -> {
+            double totalUang = 0;
+            double totalKwh = 0;
+            StringBuilder sb = new StringBuilder();
+
+            sb.append("=========================================\n");
+            sb.append("      RINGKASAN TRANSAKSI LISTRIK       \n");
+            sb.append("=========================================\n\n");
+
+            for (Pelanggan p : daftarPelanggan) {
+                sb.append("Tanggal: ").append(p.getTanggal()).append("\n");
+                sb.append("Nama   : ").append(p.getNama()).append("\n");
+                sb.append("Biaya  : Rp ").append(p.getTotalTagihan()).append("\n");
+                sb.append("-----------------------------------------\n");
+
+                totalUang += p.getTotalTagihan();
+                totalKwh += p.getPemakaian();
+            }
+
+            sb.append("\n=========================================\n");
+            sb.append("TOTAL PELANGGAN  : ").append(daftarPelanggan.size()).append("\n");
+            sb.append("TOTAL KWH TERJUAL: ").append(totalKwh).append(" kWh\n");
+            sb.append("TOTAL PENDAPATAN : Rp ").append(String.format("%,.2f", totalUang)).append("\n");
+            sb.append("=========================================\n");
+
+            areaLaporan.setText(sb.toString());
+        });
+
+        JButton btnBack = new JButton("⬅ Kembali");
+        btnBack.addActionListener(e -> cardLayout.show(mainPanel, "Dashboard"));
+
+        panel.add(new JScrollPane(areaLaporan), BorderLayout.CENTER);
+        JPanel pnlBot = new JPanel();
+        pnlBot.add(btnGenerate); pnlBot.add(btnBack);
+        panel.add(pnlBot, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    private void refreshTable() {
+        tableModel.setRowCount(0);
+        for (Pelanggan p : daftarPelanggan) {
+            tableModel.addRow(new Object[]{p.getId(), p.getNama(), p.getGolongan(), p.getPemakaian(), p.getTotalTagihan(), p.getTanggal()});
+        }
+    }
+
+    private void resetForm() {
+        txtID.setText(""); txtNama.setText(""); txtKwh.setText("");
+    }
+
+    private JButton createStyledButton(String text, Color bg) {
+        JButton btn = new JButton(text);
+        btn.setBackground(bg);
+        btn.setForeground(Color.WHITE);
+        btn.setOpaque(true);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        return btn;
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new AppListrikGUI().setVisible(true));
+    }
+}
