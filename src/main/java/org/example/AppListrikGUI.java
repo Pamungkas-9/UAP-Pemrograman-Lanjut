@@ -2,6 +2,7 @@ package org.example;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 import java.awt.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -124,6 +125,67 @@ public class AppListrikGUI extends JFrame {
         gbc.gridx = 1; panel.add(txtKwh, gbc);
         gbc.gridx = 0; gbc.gridy = 4; panel.add(btnSimpan, gbc);
         gbc.gridx = 1; panel.add(btnBack, gbc);
+
+        return panel;
+    }
+
+    private JPanel buatPanelList() {
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        JPanel pnlSearch = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JTextField txtSearch = new JTextField(20);
+        pnlSearch.add(new JLabel("🔍 Cari Nama:"));
+        pnlSearch.add(txtSearch);
+
+        String[] kolom = {"ID", "Nama", "Gol", "kWh", "Tagihan", "Tanggal"};
+        tableModel = new DefaultTableModel(kolom, 0);
+        table = new JTable(tableModel);
+
+        txtSearch.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent e) {
+                TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(tableModel);
+                table.setRowSorter(sorter);
+                sorter.setRowFilter(RowFilter.regexFilter("(?i)" + txtSearch.getText()));
+            }
+        });
+
+        JButton btnEdit = new JButton("📝 Edit");
+        JButton btnHapus = new JButton("🗑️ Hapus");
+        JButton btnBack = new JButton("⬅ Dashboard");
+
+        btnEdit.addActionListener(e -> {
+            int row = table.getSelectedRow();
+            if (row != -1) {
+                selectedIndex = table.convertRowIndexToModel(row);
+                Pelanggan p = daftarPelanggan.get(selectedIndex);
+                txtID.setText(p.getId());
+                txtNama.setText(p.getNama());
+                for(int i=0; i<cbGol.getItemCount(); i++) {
+                    if(cbGol.getItemAt(i).startsWith(p.getGolongan())) cbGol.setSelectedIndex(i);
+                }
+                txtKwh.setText(String.valueOf(p.getPemakaian()));
+                isEditMode = true;
+                cardLayout.show(mainPanel, "Input");
+            }
+        });
+
+        btnHapus.addActionListener(e -> {
+            int row = table.getSelectedRow();
+            if (row != -1) {
+                if(JOptionPane.showConfirmDialog(this, "Hapus data?") == 0) {
+                    daftarPelanggan.remove(table.convertRowIndexToModel(row));
+                    DataStorage.simpanData(daftarPelanggan);
+                    refreshTable();
+                }
+            }
+        });
+
+        btnBack.addActionListener(e -> cardLayout.show(mainPanel, "Dashboard"));
+
+        panel.add(pnlSearch, BorderLayout.NORTH);
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+        JPanel pnlBot = new JPanel();
+        pnlBot.add(btnEdit); pnlBot.add(btnHapus); pnlBot.add(btnBack);
+        panel.add(pnlBot, BorderLayout.SOUTH);
 
         return panel;
     }
